@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>List Compare - Compare Lists Side by Side</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  textarea { font-variant-ligatures: none; }
+  .resize-handle { cursor: nwse-resize; }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen">
+
+<!-- Header -->
+<header class="border-b border-gray-200 bg-white">
+  <div class="max-w-[1600px] mx-auto px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2 text-xl font-bold">
+      <span class="text-gray-900">&#8734;</span>
+      <span>list<span class="text-blue-600">compare</span></span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="flex items-center gap-1 px-3 py-1.5 border border-gray-200 rounded-md text-sm text-gray-600 hover:bg-gray-50">
+        <span>&#127760;</span> EN <span class="text-xs">&#9662;</span>
+      </button>
+      <button id="darkToggle" class="w-8 h-8 flex items-center justify-center border border-gray-200 rounded-md text-sm hover:bg-gray-50">
+        &#9789;
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-[1600px] mx-auto px-6">
+
+  <!-- Hero -->
+  <section class="text-center pt-16 pb-10">
+    <h1 class="text-5xl font-extrabold leading-tight">
+      Compare lists<br>side by side
+    </h1>
+    <p class="mt-5 text-gray-500 max-w-xl mx-auto">
+      Paste two lists or drag &amp; drop files below to instantly find unique items and overlaps.
+    </p>
+  </section>
+
+  <!-- Main grid: List A, List B, Dashboard -->
+  <section class="grid grid-cols-1 lg:grid-cols-[1fr_1fr_320px] gap-4 pb-6">
+
+    <!-- List A -->
+    <div class="bg-white border border-gray-200 rounded-lg flex flex-col">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+        <span class="font-semibold text-sm">List A</span>
+        <span id="countA" class="text-xs text-gray-400">0 items</span>
+      </div>
+      <div class="flex flex-wrap gap-2 px-4 pt-3">
+        <button class="toolbtn" data-action="split" data-target="A">&#8597; Split</button>
+        <button class="toolbtn" data-action="trim" data-target="A">&#9986; Trim Spaces</button>
+        <button class="toolbtn" data-action="blanks" data-target="A">&#128465; Blanks</button>
+        <button class="toolbtn" data-action="dupes" data-target="A">&#128203; Dupes</button>
+      </div>
+      <div class="flex flex-wrap gap-2 px-4 pt-2">
+        <button class="toolbtn" data-action="sort" data-target="A">&#8645; Sort</button>
+        <button class="toolbtn" data-action="wrap" data-target="A">&#8801; Wrap</button>
+        <button class="toolbtn" data-action="upload" data-target="A">&#8593; Upload</button>
+        <button class="toolbtn" data-action="swap" data-target="A">&#8646; Swap</button>
+      </div>
+      <div class="px-4 pt-2 pb-3">
+        <button class="text-xs text-red-500 hover:text-red-600 border border-red-200 rounded px-2 py-1" data-action="clear" data-target="A">&#10005; Clear</button>
+      </div>
+      <div class="px-4 pb-4 flex-1">
+        <textarea id="listA" placeholder="Paste your list here or drag & drop a file..." class="w-full h-72 lg:h-96 border border-gray-200 rounded-md p-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-blue-200"></textarea>
+      </div>
+      <input type="file" id="fileA" class="hidden" accept=".txt,.csv">
+    </div>
+
+    <!-- List B -->
+    <div class="bg-white border border-gray-200 rounded-lg flex flex-col">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+        <span class="font-semibold text-sm">List B</span>
+        <span id="countB" class="text-xs text-gray-400">0 items</span>
+      </div>
+      <div class="flex flex-wrap gap-2 px-4 pt-3">
+        <button class="toolbtn" data-action="split" data-target="B">&#8597; Split</button>
+        <button class="toolbtn" data-action="trim" data-target="B">&#9986; Trim Spaces</button>
+        <button class="toolbtn" data-action="blanks" data-target="B">&#128465; Blanks</button>
+        <button class="toolbtn" data-action="dupes" data-target="B">&#128203; Dupes</button>
+      </div>
+      <div class="flex flex-wrap gap-2 px-4 pt-2">
+        <button class="toolbtn" data-action="sort" data-target="B">&#8645; Sort</button>
+        <button class="toolbtn" data-action="wrap" data-target="B">&#8801; Wrap</button>
+        <button class="toolbtn" data-action="upload" data-target="B">&#8593; Upload</button>
+        <button class="toolbtn" data-action="swap" data-target="B">&#8646; Swap</button>
+      </div>
+      <div class="px-4 pt-2 pb-3">
+        <button class="text-xs text-red-500 hover:text-red-600 border border-red-200 rounded px-2 py-1" data-action="clear" data-target="B">&#10005; Clear</button>
+      </div>
+      <div class="px-4 pb-4 flex-1">
+        <textarea id="listB" placeholder="Paste your list here or drag & drop a file..." class="w-full h-72 lg:h-96 border border-gray-200 rounded-md p-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-blue-200"></textarea>
+      </div>
+      <input type="file" id="fileB" class="hidden" accept=".txt,.csv">
+    </div>
+
+    <!-- Comparison Dashboard -->
+    <div class="bg-white border border-gray-200 rounded-lg p-4">
+      <h3 class="font-semibold text-sm mb-3">Comparison Dashboard</h3>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="border border-gray-200 rounded-md p-3">
+          <div class="text-[10px] tracking-wide text-gray-400 font-mono">LIST A</div>
+          <div id="dashA" class="text-2xl font-bold">0</div>
+        </div>
+        <div class="border border-gray-200 rounded-md p-3">
+          <div class="text-[10px] tracking-wide text-gray-400 font-mono">LIST B</div>
+          <div id="dashB" class="text-2xl font-bold">0</div>
+        </div>
+      </div>
+
+      <div class="mt-3 border border-blue-100 bg-blue-50 rounded-md p-3">
+        <div class="text-[10px] tracking-wide text-blue-400 font-mono">SHARED (A &cap; B)</div>
+        <div class="flex items-baseline gap-2">
+          <span id="dashShared" class="text-2xl font-bold text-blue-600">0</span>
+          <span id="dashSharedPct" class="text-xs text-blue-400">(0%)</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <div class="border border-gray-200 rounded-md p-3">
+          <div class="text-[10px] tracking-wide text-gray-400 font-mono">ONLY IN LIST A</div>
+          <div id="dashOnlyA" class="text-2xl font-bold">0</div>
+        </div>
+        <div class="border border-gray-200 rounded-md p-3">
+          <div class="text-[10px] tracking-wide text-gray-400 font-mono">ONLY IN LIST B</div>
+          <div id="dashOnlyB" class="text-2xl font-bold">0</div>
+        </div>
+      </div>
+
+      <div class="mt-3 border border-gray-200 rounded-md flex items-center justify-center py-4">
+        <svg width="140" height="90" viewBox="0 0 140 90">
+          <circle cx="55" cy="45" r="35" fill="#c7d2fe" fill-opacity="0.6"/>
+          <circle cx="85" cy="45" r="35" fill="#ddd6fe" fill-opacity="0.6"/>
+          <text x="35" y="50" font-size="11" fill="#4338ca" font-weight="bold">A</text>
+          <text x="66" y="50" font-size="11" fill="#6d28d9" font-weight="bold">&cap;</text>
+          <text x="95" y="50" font-size="11" fill="#7c3aed" font-weight="bold">B</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Options + Local Processing -->
+  <section class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 pb-6">
+    <div class="bg-white border border-gray-200 rounded-lg p-4">
+      <h3 class="font-semibold text-sm mb-4 flex items-center gap-2">&#9881; Comparison &amp; Formatting Options</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="space-y-3">
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="optCaseSensitive" class="rounded" checked> Case Sensitive</label>
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="optTrim" class="rounded" checked> Ignore Leading/Trailing Spaces</label>
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="optExtraSpaces" class="rounded" checked> Ignore Extra Spaces</label>
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="optLeadingZeros" class="rounded"> Ignore Leading Zeros</label>
+        </div>
+        <div>
+          <div class="text-[10px] tracking-wide text-gray-400 font-mono mb-1">SORT RESULTS</div>
+          <select id="optSort" class="w-full border border-gray-200 rounded-md px-2 py-1.5 text-sm">
+            <option>No sort</option>
+            <option>A-Z</option>
+            <option>Z-A</option>
+          </select>
+          <div class="text-[10px] tracking-wide text-gray-400 font-mono mt-3 mb-1">CASE TRANSFORM</div>
+          <select id="optCase" class="w-full border border-gray-200 rounded-md px-2 py-1.5 text-sm">
+            <option>Unchanged</option>
+            <option>UPPERCASE</option>
+            <option>lowercase</option>
+          </select>
+        </div>
+        <div>
+          <div class="text-[10px] tracking-wide text-gray-400 font-mono mb-1">OUTPUT FORMAT</div>
+          <select id="optOutput" class="w-full border border-gray-200 rounded-md px-2 py-1.5 text-sm">
+            <option>Plain (One per line)</option>
+            <option>Comma Separated</option>
+            <option>JSON Array</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg p-4">
+      <h3 class="font-semibold text-sm mb-2 flex items-center gap-2 text-blue-600">&#128737; Local Processing Guaranteed</h3>
+      <p class="text-xs text-gray-500">All computations occur client-side. Your lists are never transmitted over the network.</p>
+    </div>
+  </section>
+
+  <!-- Results tabs -->
+  <section class="pb-4">
+    <div class="flex gap-6 border-b border-gray-200">
+      <button id="tabResults" class="pb-2 text-sm font-semibold border-b-2 border-gray-900">Comparison Results</button>
+      <button id="tabDiff" class="pb-2 text-sm font-semibold text-gray-400 border-b-2 border-transparent">Visual Side-by-Side Diff</button>
+    </div>
+  </section>
+
+  <!-- Comparison Results panels -->
+  <section id="resultsPanels" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 pb-16">
+    <div class="bg-white border border-gray-200 rounded-lg flex flex-col">
+      <div class="flex items-center justify-between px-3 py-2 border-b border-gray-100">
+        <span class="font-semibold text-sm">Only in List A</span>
+        <span id="countOnlyA" class="text-xs text-gray-400">0</span>
+      </div>
+      <div class="flex items-center gap-1 px-3 py-2 border-b border-gray-100">
+        <button class="iconbtn" title="Search"><span>&#128269;</span></button>
+        <input type="text" class="resultSearch flex-1 text-xs border border-gray-200 rounded px-2 py-1" placeholder="" data-result="onlyA">
+        <button class="iconbtn" title="Copy" data-copy="onlyA">&#128203;</button>
+        <button class="iconbtn" title="Download" data-download="onlyA">&#8595;</button>
+        <button class="iconbtn text-[10px]" title="Send to A" data-move="onlyA:A">&lt; A</button>
+      </div>
+      <textarea id="resultOnlyA" readonly class="flex-1 min-h-[160px] p-3 text-sm font-mono resize-y focus:outline-none"></textarea>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg flex flex-col">
+      <div class="flex items-center justify-between px-3 py-2 border-b border-gray-100">
+        <span class="font-semibold text-sm">Only in List B</span>
+        <span id="countOnlyB" class="text-xs text-gray-400">0</span>
+      </div>
+      <div class="flex items-center gap-1 px-3 py-2 border-b border-gray-100">
+        <button class="iconbtn" title="Search"><span>&#128269;</span></button>
+        <input type="text" class="resultSearch flex-1 text-xs border border-gray-200 rounded px-2 py-1" placeholder="" data-result="onlyB">
+        <button class="iconbtn" title="Copy" data-copy="onlyB">&#128203;</button>
+        <button class="iconbtn" title="Download" data-download="onlyB">&#8595;</button>
+        <button class="iconbtn text-[10px]" title="Send to B" data-move="onlyB:B">B &gt;</button>
+      </div>
+      <textarea id="resultOnlyB" readonly class="flex-1 min-h-[160px] p-3 text-sm font-mono resize-y focus:outline-none"></textarea>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg flex flex-col">
+      <div class="flex items-center justify-between px-3 py-2 border-b border-gray-100">
+        <span class="font-semibold text-sm">Shared (A &cap; B)</span>
+        <span id="countShared" class="text-xs text-gray-400">0</span>
+      </div>
+      <div class="flex items-center gap-1 px-3 py-2 border-b border-gray-100">
+        <button class="iconbtn" title="Search"><span>&#128269;</span></button>
+        <input type="text" class="resultSearch flex-1 text-xs border border-gray-200 rounded px-2 py-1" placeholder="" data-result="shared">
+        <button class="iconbtn" title="Copy" data-copy="shared">&#128203;</button>
+        <button class="iconbtn" title="Download" data-download="shared">&#8595;</button>
+        <button class="iconbtn text-[10px]" title="Send to A" data-move="shared:A">&lt; A</button>
+        <button class="iconbtn text-[10px]" title="Send to B" data-move="shared:B">B &gt;</button>
+      </div>
+      <textarea id="resultShared" readonly class="flex-1 min-h-[160px] p-3 text-sm font-mono resize-y focus:outline-none"></textarea>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg flex flex-col">
+      <div class="flex items-center justify-between px-3 py-2 border-b border-gray-100">
+        <span class="font-semibold text-sm">Union (A &cup; B)</span>
+        <span id="countUnion" class="text-xs text-gray-400">0</span>
+      </div>
+      <div class="flex items-center gap-1 px-3 py-2 border-b border-gray-100">
+        <button class="iconbtn" title="Search"><span>&#128269;</span></button>
+        <input type="text" class="resultSearch flex-1 text-xs border border-gray-200 rounded px-2 py-1" placeholder="" data-result="union">
+        <button class="iconbtn" title="Copy" data-copy="union">&#128203;</button>
+        <button class="iconbtn" title="Download" data-download="union">&#8595;</button>
+      </div>
+      <textarea id="resultUnion" readonly class="flex-1 min-h-[160px] p-3 text-sm font-mono resize-y focus:outline-none"></textarea>
+    </div>
+  </section>
+
+  <!-- Visual diff panel (hidden by default) -->
+  <section id="diffPanel" class="hidden pb-16">
+    <div class="bg-white border border-gray-200 rounded-lg p-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <div class="text-xs font-semibold text-gray-500 mb-2">List A</div>
+          <div id="diffA" class="text-sm font-mono border border-gray-200 rounded-md p-3 min-h-[200px] whitespace-pre-wrap"></div>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-gray-500 mb-2">List B</div>
+          <div id="diffB" class="text-sm font-mono border border-gray-200 rounded-md p-3 min-h-[200px] whitespace-pre-wrap"></div>
+        </div>
+      </div>
+      <div class="flex gap-4 mt-3 text-xs text-gray-500">
+        <span><span class="inline-block w-3 h-3 bg-red-100 border border-red-200 rounded-sm align-middle mr-1"></span>Only in this list</span>
+        <span><span class="inline-block w-3 h-3 bg-green-100 border border-green-200 rounded-sm align-middle mr-1"></span>Shared</span>
+      </div>
+    </div>
+  </section>
+
+
+</main>
+
+<style>
+  .toolbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #4b5563;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 4px 8px;
+  }
+  .toolbtn:hover { background: #f3f4f6; }
+  .iconbtn {
+    font-size: 12px;
+    color: #6b7280;
+    padding: 2px 6px;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    background: #fff;
+  }
+  .iconbtn:hover { background: #f9fafb; }
+</style>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+
+  const listA = $('listA'), listB = $('listB');
+  const fileA = $('fileA'), fileB = $('fileB');
+
+  function getOptions(){
+    return {
+      caseSensitive: $('optCaseSensitive').checked,
+      trim: $('optTrim').checked,
+      extraSpaces: $('optExtraSpaces').checked,
+      leadingZeros: $('optLeadingZeros').checked,
+      sort: $('optSort').value,
+      caseTransform: $('optCase').value,
+      output: $('optOutput').value,
+    };
+  }
+
+  function rawLines(text){
+    return text.split(/\r\n|\r|\n/);
+  }
+
+  function normalize(line, opts){
+    let v = line;
+    if (opts.trim) v = v.trim();
+    if (opts.extraSpaces) v = v.replace(/\s+/g, ' ');
+    if (!opts.caseSensitive) v = v.toLowerCase();
+    if (opts.leadingZeros) v = v.replace(/^0+(?=\d)/, '');
+    return v;
+  }
+
+  function getItems(text, opts){
+    const lines = rawLines(text).filter(l => l.length > 0 || l.trim().length > 0);
+    return lines.filter(l => l.trim() !== '').map(l => ({raw: l, key: normalize(l, opts)}));
+  }
+
+  function applySort(arr, sortMode){
+    if (sortMode === 'A-Z') return [...arr].sort((a,b) => a.localeCompare(b));
+    if (sortMode === 'Z-A') return [...arr].sort((a,b) => b.localeCompare(a));
+    return arr;
+  }
+
+  function applyCaseTransform(arr, mode){
+    if (mode === 'UPPERCASE') return arr.map(v => v.toUpperCase());
+    if (mode === 'lowercase') return arr.map(v => v.toLowerCase());
+    return arr;
+  }
+
+  function formatOutput(arr, mode){
+    if (mode === 'Comma Separated') return arr.join(', ');
+    if (mode === 'JSON Array') return JSON.stringify(arr, null, 2);
+    return arr.join('\n');
+  }
+
+  function compare(){
+    const opts = getOptions();
+    const itemsA = getItems(listA.value, opts);
+    const itemsB = getItems(listB.value, opts);
+
+    $('countA').textContent = itemsA.length + ' items';
+    $('countB').textContent = itemsB.length + ' items';
+    $('dashA').textContent = itemsA.length;
+    $('dashB').textContent = itemsB.length;
+
+    const mapA = new Map();
+    itemsA.forEach(it => { if(!mapA.has(it.key)) mapA.set(it.key, it.raw); });
+    const mapB = new Map();
+    itemsB.forEach(it => { if(!mapB.has(it.key)) mapB.set(it.key, it.raw); });
+
+    const onlyA = [], onlyB = [], shared = [];
+    for (const [key, raw] of mapA){
+      if (mapB.has(key)) shared.push(raw);
+      else onlyA.push(raw);
+    }
+    for (const [key, raw] of mapB){
+      if (!mapA.has(key)) onlyB.push(raw);
+    }
+    const unionMap = new Map();
+    [...mapA, ...mapB].forEach(([k,v]) => { if(!unionMap.has(k)) unionMap.set(k,v); });
+    const union = [...unionMap.values()];
+
+    let onlyASorted = applyCaseTransform(applySort(onlyA, opts.sort), opts.caseTransform);
+    let onlyBSorted = applyCaseTransform(applySort(onlyB, opts.sort), opts.caseTransform);
+    let sharedSorted = applyCaseTransform(applySort(shared, opts.sort), opts.caseTransform);
+    let unionSorted = applyCaseTransform(applySort(union, opts.sort), opts.caseTransform);
+
+    $('resultOnlyA').value = formatOutput(onlyASorted, opts.output);
+    $('resultOnlyB').value = formatOutput(onlyBSorted, opts.output);
+    $('resultShared').value = formatOutput(sharedSorted, opts.output);
+    $('resultUnion').value = formatOutput(unionSorted, opts.output);
+
+    $('countOnlyA').textContent = onlyA.length;
+    $('countOnlyB').textContent = onlyB.length;
+    $('countShared').textContent = shared.length;
+    $('countUnion').textContent = union.length;
+
+    $('dashShared').textContent = shared.length;
+    $('dashOnlyA').textContent = onlyA.length;
+    $('dashOnlyB').textContent = onlyB.length;
+    const totalUnique = union.length || 0;
+    const pct = totalUnique > 0 ? Math.round((shared.length / totalUnique) * 100) : 0;
+    $('dashSharedPct').textContent = '(' + pct + '%)';
+
+    renderDiff(itemsA, itemsB, mapA, mapB);
+  }
+
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function renderDiff(itemsA, itemsB, mapA, mapB){
+    const diffA = itemsA.map(it => {
+      const cls = mapB.has(it.key) ? 'bg-green-100' : 'bg-red-100';
+      return '<div class="' + cls + ' px-1 rounded-sm">' + (escapeHtml(it.raw) || '&nbsp;') + '</div>';
+    }).join('');
+    const diffB = itemsB.map(it => {
+      const cls = mapA.has(it.key) ? 'bg-green-100' : 'bg-red-100';
+      return '<div class="' + cls + ' px-1 rounded-sm">' + (escapeHtml(it.raw) || '&nbsp;') + '</div>';
+    }).join('');
+    $('diffA').innerHTML = diffA;
+    $('diffB').innerHTML = diffB;
+  }
+
+  // Toolbar actions
+  document.querySelectorAll('.toolbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      const target = btn.dataset.target;
+      const ta = target === 'A' ? listA : listB;
+      const otherTa = target === 'A' ? listB : listA;
+
+      if (action === 'split'){
+        // split on commas/semicolons/tabs into separate lines
+        ta.value = ta.value.split(/[,;\t]+/).map(s => s.trim()).filter(s => s.length).join('\n');
+      } else if (action === 'trim'){
+        ta.value = rawLines(ta.value).map(l => l.trim()).join('\n');
+      } else if (action === 'blanks'){
+        ta.value = rawLines(ta.value).filter(l => l.trim() !== '').join('\n');
+      } else if (action === 'dupes'){
+        const seen = new Set();
+        const out = [];
+        rawLines(ta.value).forEach(l => {
+          const k = l.trim();
+          if (k === '') { out.push(l); return; }
+          if (!seen.has(k)){ seen.add(k); out.push(l); }
+        });
+        ta.value = out.join('\n');
+      } else if (action === 'sort'){
+        ta.value = rawLines(ta.value).sort((a,b) => a.localeCompare(b)).join('\n');
+      } else if (action === 'wrap'){
+        ta.style.whiteSpace = ta.style.whiteSpace === 'pre' ? 'pre-wrap' : 'pre';
+      } else if (action === 'upload'){
+        (target === 'A' ? fileA : fileB).click();
+      } else if (action === 'swap'){
+        const tmp = listA.value;
+        listA.value = listB.value;
+        listB.value = tmp;
+        compare();
+      } else if (action === 'clear'){
+        ta.value = '';
+      }
+      compare();
+    });
+  });
+
+  fileA.addEventListener('change', (e) => readFile(e, listA));
+  fileB.addEventListener('change', (e) => readFile(e, listB));
+
+  function readFile(e, ta){
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => { ta.value = reader.result; compare(); };
+    reader.readAsText(f);
+    e.target.value = '';
+  }
+
+  // Drag and drop
+  [listA, listB].forEach(ta => {
+    ta.addEventListener('dragover', (e) => { e.preventDefault(); ta.classList.add('ring-2','ring-blue-300'); });
+    ta.addEventListener('dragleave', () => ta.classList.remove('ring-2','ring-blue-300'));
+    ta.addEventListener('drop', (e) => {
+      e.preventDefault();
+      ta.classList.remove('ring-2','ring-blue-300');
+      const f = e.dataTransfer.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { ta.value = reader.result; compare(); };
+      reader.readAsText(f);
+    });
+  });
+
+  // Live compare
+  [listA, listB].forEach(ta => ta.addEventListener('input', compare));
+  document.querySelectorAll('#optCaseSensitive, #optTrim, #optExtraSpaces, #optLeadingZeros, #optSort, #optCase, #optOutput')
+    .forEach(el => el.addEventListener('change', compare));
+
+  // Search filters within result boxes
+  document.querySelectorAll('.resultSearch').forEach(input => {
+    input.addEventListener('input', () => {
+      const key = input.dataset.result;
+      const map = { onlyA: 'resultOnlyA', onlyB: 'resultOnlyB', shared: 'resultShared', union: 'resultUnion' };
+      const ta = $(map[key]);
+      if (!ta.dataset.original) ta.dataset.original = ta.value;
+      const q = input.value.toLowerCase();
+      if (q === ''){
+        // restore full content on next compare; just re-run compare to be safe
+        compare();
+        return;
+      }
+      const lines = ta.dataset.original.split('\n').filter(l => l.toLowerCase().includes(q));
+      ta.value = lines.join('\n');
+    });
+  });
+  // Refresh "original" cache whenever compare runs
+  const origCompare = compare;
+  function compareAndCache(){
+    origCompare();
+    ['resultOnlyA','resultOnlyB','resultShared','resultUnion'].forEach(id => {
+      $(id).dataset.original = $(id).value;
+    });
+  }
+
+  // Copy / Download buttons
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const map = { onlyA: 'resultOnlyA', onlyB: 'resultOnlyB', shared: 'resultShared', union: 'resultUnion' };
+      const ta = $(map[btn.dataset.copy]);
+      navigator.clipboard.writeText(ta.value).then(() => {
+        const old = btn.textContent;
+        btn.textContent = '✓';
+        setTimeout(() => btn.textContent = old, 1000);
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-download]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const map = { onlyA: 'resultOnlyA', onlyB: 'resultOnlyB', shared: 'resultShared', union: 'resultUnion' };
+      const key = btn.dataset.download;
+      const ta = $(map[key]);
+      const blob = new Blob([ta.value], {type: 'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = key + '.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  });
+
+  document.querySelectorAll('[data-move]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [source, dest] = btn.dataset.move.split(':');
+      const map = { onlyA: 'resultOnlyA', onlyB: 'resultOnlyB', shared: 'resultShared' };
+      const val = $(map[source]).value;
+      if (!val) return;
+      const ta = dest === 'A' ? listA : listB;
+      const existing = ta.value.trim();
+      ta.value = existing ? existing + '\n' + val : val;
+      compareAndCache();
+    });
+  });
+
+  // Tabs
+  const tabResults = $('tabResults'), tabDiff = $('tabDiff');
+  const resultsPanels = $('resultsPanels'), diffPanel = $('diffPanel');
+  tabResults.addEventListener('click', () => {
+    tabResults.classList.add('border-gray-900');
+    tabResults.classList.remove('text-gray-400','border-transparent');
+    tabDiff.classList.remove('border-gray-900');
+    tabDiff.classList.add('text-gray-400','border-transparent');
+    resultsPanels.classList.remove('hidden');
+    diffPanel.classList.add('hidden');
+  });
+  tabDiff.addEventListener('click', () => {
+    tabDiff.classList.add('border-gray-900');
+    tabDiff.classList.remove('text-gray-400','border-transparent');
+    tabDiff.classList.remove('text-gray-400');
+    tabResults.classList.remove('border-gray-900');
+    tabResults.classList.add('text-gray-400','border-transparent');
+    resultsPanels.classList.add('hidden');
+    diffPanel.classList.remove('hidden');
+  });
+
+  // Dark mode toggle
+  $('darkToggle').addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    document.body.classList.toggle('bg-gray-900');
+    document.body.classList.toggle('text-gray-100');
+  });
+
+  // Wire up main compare with cache
+  [listA, listB].forEach(ta => ta.removeEventListener('input', compare));
+  [listA, listB].forEach(ta => ta.addEventListener('input', compareAndCache));
+  document.querySelectorAll('#optCaseSensitive, #optTrim, #optExtraSpaces, #optLeadingZeros, #optSort, #optCase, #optOutput')
+    .forEach(el => el.addEventListener('change', compareAndCache));
+  document.querySelectorAll('.toolbtn').forEach(btn => {
+    btn.addEventListener('click', compareAndCache);
+  });
+
+  compareAndCache();
+})();
+</script>
+
+</body>
+</html>
